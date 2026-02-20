@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BBPS TimeTable 2026</title>
+    <style>
+        :root { 
+            --primary-gradient: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+            --bg: #f8fafc; --card-bg: #ffffff; --text-dark: #0f172a; --text-light: #64748b;
+            --danger: #ef4444; --success: #10b981; --nav-height: 75px;
+        }
+
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-dark); margin: 0; padding-bottom: var(--nav-height); display: flex; flex-direction: column; align-items: center; }
+
+        header { background: var(--primary-gradient); color: white; padding: 25px 20px; width: 100%; box-sizing: border-box; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 10px 15px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; text-align: center; }
+        header h2 { margin: 0; font-size: 1.4rem; font-weight: 800; letter-spacing: 1px; }
+
+        nav { position: fixed; bottom: 15px; width: 92%; max-width: 600px; height: var(--nav-height); background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; justify-content: space-around; align-items: center; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; border: 1px solid rgba(0,0,0,0.05); }
+        .nav-item { text-align: center; color: var(--text-light); font-size: 11px; font-weight: 700; flex: 1; cursor: pointer; transition: 0.2s; }
+        .nav-item.active { color: #1e40af; }
+        .nav-item div { font-size: 22px; margin-bottom: 2px; }
+
+        main { padding: 20px; width: 100%; max-width: 900px; box-sizing: border-box; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeInUp 0.4s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card-bg); padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; }
+
+        input, select { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fdfdfd; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+        button { padding: 12px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; }
+        .btn-blue { background: #1e40af; color: white; width: 100%; }
+        .btn-blue:hover { background: #1e3a8a; }
+        .btn-green { background: var(--success); color: white; width: 100%; }
+        .btn-outline { background: white; border: 1px solid #e2e8f0; color: var(--text-dark); width: 100%; }
+        .btn-red { background: #fee2e2; color: #dc2626; font-size: 12px; padding: 6px 12px; border-radius: 6px; }
+
+        .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; min-width: 650px; }
+        th { background: #f1f5f9; padding: 12px; font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 10px; border-bottom: 1px solid #f1f5f9; text-align: center; }
+
+        .tt-select { border: none; background: transparent; color: #1e40af; font-weight: 700; cursor: pointer; text-align-last: center; width: 100%; font-size: 14px; }
+
+        /* PRINT STYLES */
+        .print-only { display: none; }
+        @media print {
+            nav, header, button, .no-print, select { display: none !important; }
+            body { background: white; padding: 0; }
+            main { padding: 0; max-width: 100%; }
+            .card { box-shadow: none; border: 1.5px solid #000; border-radius: 0; padding: 15px; }
+            .print-only { display: block !important; text-align: center; margin-bottom: 30px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+            .print-only h1 { margin: 0; font-size: 26px; text-transform: uppercase; }
+            table { border: 1px solid black; width: 100%; }
+            th, td { border: 1px solid black !important; color: black !important; padding: 12px !important; }
+            .tt-select { display: none !important; }
+            .print-text { display: block !important; font-weight: 800; font-size: 16px; }
+        }
+        .print-text { display: none; }
+    </style>
+</head>
+<body>
+
+<header class="no-print">
+    <h2>BBPS TimeTable 2026</h2>
+    <p style="margin: 5px 0 0; opacity: 0.8; font-size: 0.8rem;">Bal Bharati Public School Admin</p>
+</header>
+
+<main>
+    <div id="page-classes" class="page active">
+        <div class="card">
+            <div class="card-title">🏫 Step 1: Manage Classes</div>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="className" placeholder="Enter Class (e.g. 7-A)">
+                <button class="btn-blue" style="width:100px;" onclick="addClass()">Add</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">Active Class List</div>
+            <div id="classList" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap:10px;"></div>
+        </div>
+    </div>
+
+    <div id="page-staff" class="page">
+        <div class="card">
+            <div class="card-title">👥 Step 2: Teacher Registry <span id="staffCount" style="font-size: 12px; color: var(--text-light);">0/30</span></div>
+            <input type="text" id="tName" placeholder="Enter Teacher Name">
+            <button class="btn-blue" style="margin-top:10px;" onclick="addTeacher()">Add to Directory</button>
+        </div>
+        <div class="card">
+            <div id="staffList"></div>
+        </div>
+    </div>
+
+    <div id="page-timetable" class="page">
+        <div class="card no-print">
+            <div class="card-title">📅 Step 3: Timetable Entry</div>
+            <select id="ttSel" onchange="drawGrid()"></select>
+        </div>
+        <div id="gridBox"></div>
+    </div>
+
+    <div id="page-sub" class="page">
+        <div class="card no-print">
+            <div class="card-title">🔄 Substitution Report</div>
+            <select id="absSel" style="margin-bottom:10px;"></select>
+            <select id="daySel">
+                <option value="Mon">Monday</option><option value="Tue">Tuesday</option>
+                <option value="Wed">Wednesday</option><option value="Thu">Thursday</option>
+                <option value="Fri">Friday</option><option value="Sat">Saturday</option>
+            </select>
+            <button class="btn-blue" style="margin-top:15px;" onclick="findSub()">Find Free Teachers</button>
+        </div>
+        <div id="subResult"></div>
+    </div>
+</main>
+
+<nav class="no-print">
+    <div class="nav-item active" onclick="showNav('page-classes', this)"><div>🏫</div>Classes</div>
+    <div class="nav-item" onclick="showNav('page-staff', this)"><div>👥</div>Staff</div>
+    <div class="nav-item" onclick="showNav('page-timetable', this)"><div>📅</div>Schedule</div>
+    <div class="nav-item" onclick="showNav('page-sub', this)"><div>🔄</div>Duty</div>
+</nav>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('BBPS_FINAL_2026')) || { teachers: [], classes: ["FREE"] };
+    function save() { localStorage.setItem('BBPS_FINAL_2026', JSON.stringify(db)); }
+
+    function showNav(id, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        el.classList.add('active');
+        populateDrops();
+    }
+
+    // Class Management
+    function addClass() {
+        const c = document.getElementById('className').value.trim().toUpperCase();
+        if(c && !db.classes.includes(c)) { db.classes.push(c); save(); document.getElementById('className').value = ""; drawClasses(); }
+    }
+    function drawClasses() {
+        document.getElementById('classList').innerHTML = db.classes.map((c, i) => c === "FREE" ? "" : `<div style="background:#f1f5f9; padding:10px; border-radius:8px; font-size:12px; text-align:center; font-weight:700;">${c} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="db.classes.splice(${i},1);save();drawClasses();">×</span></div>`).join('');
+    }
+
+    // Teacher Management
+    function addTeacher() {
+        const n = document.getElementById('tName').value.trim();
+        if(!n) return;
+        if(db.teachers.length >= 30) { alert("Maximum 30 teachers allowed."); return; }
+        db.teachers.push({name: n, schedule: {Mon:Array(8).fill("FREE"), Tue:Array(8).fill("FREE"), Wed:Array(8).fill("FREE"), Thu:Array(8).fill("FREE"), Fri:Array(8).fill("FREE"), Sat:Array(8).fill("FREE")}});
+        save(); document.getElementById('tName').value = ""; drawStaff();
+    }
+    function drawStaff() {
+        document.getElementById('staffCount').innerText = `${db.teachers.length}/30`;
+        document.getElementById('staffList').innerHTML = db.teachers.length ? db.teachers.map((t, i) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f1f5f9;">
+                <span style="font-weight:600;">${t.name}</span>
+                <button class="btn-red" onclick="db.teachers.splice(${i},1);save();drawStaff();">Delete</button>
+            </div>`).join('') : '<p style="color:var(--text-light); text-align:center;">No teachers added yet.</p>';
+    }
+
+    function populateDrops() {
+        ['ttSel', 'absSel'].forEach(id => {
+            const s = document.getElementById(id); const cur = s.value;
+            s.innerHTML = '<option value="">Select a Teacher...</option>' + db.teachers.map((t, i) => `<option value="${i}">${t.name}</option>`).join('');
+            s.value = cur;
+        });
+    }
+
+    // Grid Management
+    function drawGrid() {
+        const i = document.getElementById('ttSel').value;
+        if(i === "") { document.getElementById('gridBox').innerHTML = ""; return; }
+        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const options = db.classes.map(c => `<option value="${c}">${c}</option>`).join('');
+
+        let h = `
+        <div class="no-print" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px;">
+            <button class="btn-green" onclick="bulk(${i})">⚡ Fill Mon to Week</button>
+            <button class="btn-outline" onclick="window.print()">🖨️ Print Timetable</button>
+            <button class="btn-blue" style="grid-column: span 2;" onclick="save(); alert('Timetable Saved Successfully!')">💾 Save Changes</button>
+        </div>
+        <div class="card">
+            <div class="print-only">
+                <h1>BAL BHARATI PUBLIC SCHOOL</h1>
+                <p>Teacher Timetable: <strong>${db.teachers[i].name}</strong></p>
+            </div>
+            <div class="table-wrapper">
+                <table><tr><th>Period</th>${days.map(d => `<th>${d}</th>`).join('')}</tr>`;
+        for(let p=0; p<8; p++) {
+            h += `<tr><td style="font-weight:bold; background:#f8fafc">P${p+1}</td>`;
+            days.forEach(d => {
+                const val = db.teachers[i].schedule[d][p];
+                h += `<td>
+                    <select class="tt-select" onchange="db.teachers[${i}].schedule['${d}'][${p}]=this.value;">
+                        <option value="${val}">${val}</option>${options}
+                    </select>
+                    <span class="print-text">${val}</span>
+                </td>`;
+            });
+            h += `</tr>`;
+        }
+        document.getElementById('gridBox').innerHTML = h + `</table></div></div>`;
+    }
+
+    function bulk(i) {
+        if(!confirm("Copy Monday's schedule to all other days?")) return;
+        for(let p=0; p<8; p++) {
+            const v = db.teachers[i].schedule['Mon'][p];
+            ['Tue','Wed','Thu','Fri','Sat'].forEach(d => db.teachers[i].schedule[d][p] = v);
+        }
+        save(); drawGrid();
+    }
+
+    // Substitution Management
+    function findSub() {
+        const i = document.getElementById('absSel').value;
+        const d = document.getElementById('daySel').value;
+        if(i === "") return;
+        const t = db.teachers[i];
+        let h = `<div class="card"><div class="print-only"><h1>BBPS SUBSTITUTION REPORT</h1><p>Absent: <b>${t.name}</b> | Day: <b>${d}</b></p></div><div class="table-wrapper"><table><tr><th>Period</th><th>Class</th><th>Available Staff Suggestions</th></tr>`;
+        let dutyCount = 0;
+        for(let p=0; p<8; p++) {
+            const cls = t.schedule[d][p];
+            if(cls !== "FREE") {
+                dutyCount++;
+                const free = db.teachers.filter((st, idx) => idx != i && st.schedule[d][p] === "FREE");
+                h += `<tr><td>P${p+1}</td><td style="font-weight:800;">${cls}</td><td style="font-size:12px; text-align:left;">${free.map(f => f.name).join(', ') || 'No staff available'}</td></tr>`;
+            }
+        }
+        if(dutyCount === 0) h = `<div class="card"><p style="text-align:center;">This teacher has no classes scheduled on ${d}.</p></div>`;
+        else h += `</table></div><button class="btn-blue no-print" onclick="window.print()" style="margin-top:20px">🖨️ Print Substitution Slip</button></div>`;
+        document.getElementById('subResult').innerHTML = h;
+    }
+
+    drawClasses(); drawStaff();
+</script>
+</body>
+</html>
